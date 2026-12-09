@@ -8,8 +8,6 @@ TwoWire i2c(2, I2C_FAST_MODE);
 // Saratech combines TDAxis12 and GTD35 functions.
 Saratech robot(Serial1, &i2c, 0x10);
 
-// Set to 1 to run the motor test.
-#define MOTOR_TEST 0
 
 void setup() {
     Serial.begin(115200);
@@ -36,18 +34,6 @@ void loop() {
 #if MOTOR_TEST
     // TDAxis12 angle is added to all four values inside motor().
     // Lift the robot wheels before enabling this test.
-    robot.motor(100, 100, 100, 100);
-    delay(1000);
-
-    robot.motor(0, 0, 0, 0);
-    delay(1000);
-
-    robot.motor(-100, -100, -100, -100);
-    delay(1000);
-
-    robot.motor(0, 0, 0, 0);
-    delay(1000);
-#else
-    delay(100);
-#endif
+    robot.motor(angle, angle, angle, angle);
+  
 }
