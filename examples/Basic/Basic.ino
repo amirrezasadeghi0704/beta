@@ -13,5 +13,5 @@ void setup() {
 }
 
 void loop() {
-    robot.motor(robot.read();, robot.read();, robot.read();, robot.read(););
+    robot.motor(0,0,0,0);
 }
