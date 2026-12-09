@@ -1,36 +1,18 @@
-#include <Arduino.h>
 #include <Wire.h>
 #include <Saratech.h>
 
-// STM32 I2C2 configuration used by the TDAxis12 example.
 TwoWire i2c(2, I2C_FAST_MODE);
-
-// Saratech combines TDAxis12 and GTD35 functions.
 Saratech robot(Serial1, &i2c, 0x10);
 
 
 void setup() {
-    Serial.begin(115200);
-
-    // Start the TDAxis12 I2C bus.
     i2c.begin();
-
-    // Start the GTD35 UART connection.
     robot.begin(115200, -1, HIGH, &i2c, 0x10);
-
-    // Send a stop command.
     robot.motor(0, 0, 0, 0);
-
     delay(200);
 }
 
 void loop() {
-    // Read and display the TDAxis12 angle.
     float angle = robot.read();
-
-    Serial.print("Angle: ");
-    Serial.println(angle);
-    
     robot.motor(angle, angle, angle, angle);
-  
 }
