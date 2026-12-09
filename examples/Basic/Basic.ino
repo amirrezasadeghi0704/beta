@@ -30,10 +30,7 @@ void loop() {
 
     Serial.print("Angle: ");
     Serial.println(angle);
-
-#if MOTOR_TEST
-    // TDAxis12 angle is added to all four values inside motor().
-    // Lift the robot wheels before enabling this test.
+    
     robot.motor(angle, angle, angle, angle);
   
 }
