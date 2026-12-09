@@ -13,6 +13,5 @@ void setup() {
 }
 
 void loop() {
-    float angle = robot.read();
-    robot.motor(angle, angle, angle, angle);
+    robot.motor(robot.read();, robot.read();, robot.read();, robot.read(););
 }
