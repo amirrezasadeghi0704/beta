@@ -1,7 +1,21 @@
 #include "Saratech.h"
+#include <math.h>
 
-Saratech::Saratech(HardwareSerial &serialPort)
-  : _serial(serialPort),
+float Saratech::read() {
+    _wire->beginTransmission(_addr);
+    _wire->write(4);
+    _wire->endTransmission();
+    _wire->requestFrom(_addr, 18);
+    uint8_t data[18];
+    for(int i=0; i<18; i++) data[i] = _wire->read();
+    int16_t z = (int16_t) data[0] << 8 | data[1];
+    float angle = z / 100.0;
+    return -angle;
+}
+Saratech::Saratech(HardwareSerial &serialPort,TwoWire *wire, uint8_t address)
+  : _addr(address), 
+    _wire(wire),
+    _serial(serialPort),
     _directionPin(-1),
     _txLevel(HIGH),
     _angle(4000),
@@ -13,13 +27,14 @@ Saratech::Saratech(HardwareSerial &serialPort)
   _motorIDs[3] = 3;
 }
 
-void Saratech::begin(uint32_t baud, int8_t directionPin, uint8_t txLevel) {
+void Saratech::begin(uint32_t baud, int8_t directionPin, uint8_t txLevel,TwoWire *wire, uint8_t address) {
   _directionPin = directionPin;
   _txLevel = txLevel;
+  _wire = wire;
 
   if (_directionPin >= 0) {
     pinMode(_directionPin, OUTPUT);
-    digitalWrite(_directionPin, !_txLevel); // Start in receive mode.
+    digitalWrite(_directionPin, !_txLevel); 
   }
 
   _serial.begin(baud);
@@ -40,7 +55,7 @@ void Saratech::sendFrame(const uint8_t *data, size_t length) {
   }
 
   _serial.write(data, length);
-  _serial.flush(); // Wait for the final UART byte to finish transmitting.
+  _serial.flush(); 
 
   if (_directionPin >= 0) {
     delayMicroseconds(2);
