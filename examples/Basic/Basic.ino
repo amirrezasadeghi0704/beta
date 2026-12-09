@@ -11,5 +11,6 @@ void setup() {
 }
 
 void loop() {
-    robot.motor(0,0,0,0);
+    float a = robot.read;
+    robot.motor(a*3,a*3,a*3,a*3);
 }
