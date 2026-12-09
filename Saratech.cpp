@@ -121,8 +121,12 @@ bool Saratech::motor(int16_t v0, int16_t v1, int16_t v2, int16_t v3) {
     const int16_t requestedSpeeds[4] = {v0, v1, v2, v3};
     int16_t correctedSpeeds[4];
 
-    // Read TDAxis12 once and add its angle to all four motor commands.
-    const float angleCorrection = read();
+    // Keep an all-zero command as a real stop command.
+    const bool stopCommand =
+        (v0 == 0) && (v1 == 0) && (v2 == 0) && (v3 == 0);
+
+    // Read TDAxis12 once and add its angle to all four active motor commands.
+    const float angleCorrection = stopCommand ? 0.0f : read();
 
     for (uint8_t i = 0; i < 4; ++i) {
         float corrected = (float)requestedSpeeds[i] + angleCorrection;
