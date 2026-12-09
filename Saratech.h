@@ -4,12 +4,6 @@
 #include <Arduino.h>
 #include <Wire.h>
 
-/*
- * Saratech motor driver and TDAxis12 reader.
- *
- * The declarations in this file match the implementations in asli.cpp.
- */
-
 class Saratech {
 public:
     Saratech(HardwareSerial &serialPort,
@@ -22,6 +16,7 @@ public:
                TwoWire *wire = &Wire,
                uint8_t address = 0x10);
 
+    // Read the TDAxis12 angle in degrees.
     float read();
 
     bool setMotorID(uint8_t previousID, uint8_t newID);
@@ -30,10 +25,12 @@ public:
     void setMotorIDs(uint8_t id0, uint8_t id1,
                      uint8_t id2, uint8_t id3);
 
+    // Set the raw angle field sent in each GTD35 motor packet.
     void setAngle(uint16_t angle);
     void setEnabled(bool enabled);
     void setResetEncoder(bool reset);
 
+    // Read TDAxis12 and add its angle to all four motor speed commands.
     bool motor(int16_t v0, int16_t v1, int16_t v2, int16_t v3);
 
     static uint8_t checksum(const uint8_t *data, size_t length);
@@ -54,4 +51,4 @@ private:
     void sendFrame(const uint8_t *data, size_t length);
 };
 
-#endif // SARATECH_H
+#endif
