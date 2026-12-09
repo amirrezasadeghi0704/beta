@@ -1,39 +1,61 @@
 #include <Arduino.h>
 #include <Wire.h>
-#include "Saratech.h"
+#include <TDAxis12.h>
+#include <GTD35.h>
 
-// Use a board that has Serial1, such as Arduino Mega or STM32.
-Saratech saratech(Serial1, &Wire, 0x10);
+// STM32 I2C2 configuration from the TDAxis12 example.
+TwoWire i2c(2, I2C_FAST_MODE);
+
+// TDAxis12 sensor: I2C address 0x10.
+TDAxis12 gyro(&i2c, 0x10);
+
+// GTD35 motor driver: RS485 converter connected to Serial1.
+GTD35 driver(Serial1);
+
+// Set to 1 to run the motor test.
+// Keep it at 0 for sensor and communication testing.
+#define MOTOR_TEST 0
 
 void setup() {
     Serial.begin(115200);
-    Wire.begin();
 
-    // Start the motor communication.
-    // The direction pin is -1 because no RS485 direction pin is controlled here.
-    saratech.begin(115200, -1, HIGH, &Wire, 0x10);
+    // Start the I2C bus.
+    i2c.begin();
 
-    // Set the angle value used in each motor command.
-    saratech.setAngle(4000);
+    // Start GTD35 UART communication.
+    driver.begin(115200);
 
-    // Keep motor outputs disabled in this basic test.
-    saratech.setEnabled(false);
+    // Send a stop command when the example starts.
+    driver.motor(0, 0, 0, 0);
 
-    Serial.println("Saratech example started.");
+    delay(200);
 }
 
 void loop() {
-    // Read the angle from the sensor connected to I2C address 0x10.
-    float angle = saratech.read();
+    // Read the angle from the TDAxis12 sensor.
+    float angle = gyro.read();
 
     Serial.print("Angle: ");
     Serial.println(angle);
 
-    // Motor test:
-    // Enable motors only after you confirm the wiring and lift the robot wheels.
-    //
-    // saratech.setEnabled(true);
-    // saratech.motor(100, 100, 100, 100);
+#if MOTOR_TEST
+    // Test all four motors in the same direction.
+    // Lift the robot wheels before enabling this test.
+    driver.motor(100, 100, 100, 100);
+    delay(1000);
 
-    delay(500);
+    // Stop all four motors.
+    driver.motor(0, 0, 0, 0);
+    delay(1000);
+
+    // Reverse all four motors.
+    driver.motor(-100, -100, -100, -100);
+    delay(1000);
+
+    // Stop all four motors again.
+    driver.motor(0, 0, 0, 0);
+    delay(1000);
+#else
+    delay(100);
+#endif
 }
